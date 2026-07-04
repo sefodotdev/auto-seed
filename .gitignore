@@ -9,4 +9,4 @@ coverage/
 bun.lock
 bun.lockb
 test/fixtures/test_outputs/
-
+docs/tier1-performance-plan.html
