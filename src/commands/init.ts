@@ -21,7 +21,7 @@ export function buildInitCommand(): Command {
 
       const existing = await loadConfig();
 
-      const provider = (await p.select({
+      const provider = await p.select<ProviderName>({
         message: "Which LLM provider would you like to use?",
         options: [
           { value: "anthropic", label: "Anthropic (Claude)" },
@@ -29,7 +29,7 @@ export function buildInitCommand(): Command {
           { value: "gemini", label: "Google Gemini" },
         ],
         initialValue: existing.provider ?? "anthropic",
-      })) as ProviderName | symbol;
+      });
       if (p.isCancel(provider)) throw new CLIError("Cancelled.", 1);
 
       const envVarName =
@@ -80,11 +80,11 @@ export function buildInitCommand(): Command {
         }
       }
 
-      let model: string | symbol;
+      let model: string | typeof p.CANCEL_SYMBOL;
       if (modelChoices && modelChoices.length > 0) {
         const savedModel = existing.models?.[provider] ?? defaultModel;
         const initialValue = modelChoices.includes(savedModel) ? savedModel : modelChoices[0];
-        model = (await p.select({
+        model = await p.select<string>({
           message: `Default model for ${provider}?`,
           options: modelChoices.map((id) => {
             const price = lookupPrice(id);
@@ -95,7 +95,7 @@ export function buildInitCommand(): Command {
             return { value: id, label: id, hint };
           }),
           initialValue,
-        })) as string | symbol;
+        });
       } else {
         model = await p.text({
           message: `Default model for ${provider}?`,
@@ -105,14 +105,14 @@ export function buildInitCommand(): Command {
       }
       if (p.isCancel(model)) throw new CLIError("Cancelled.", 1);
 
-      const format = (await p.select({
+      const format = await p.select<"sql" | "ts">({
         message: "Default output format?",
         options: [
           { value: "sql", label: ".sql (INSERT statements)" },
           { value: "ts", label: ".ts (Prisma/TypeORM/plain script)" },
         ],
         initialValue: existing.defaults?.format ?? "sql",
-      })) as "sql" | "ts" | symbol;
+      });
       if (p.isCancel(format)) throw new CLIError("Cancelled.", 1);
 
       const next: Config = {
